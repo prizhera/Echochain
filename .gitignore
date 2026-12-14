@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Secrets — NEVER commit
+.env
+
+# Hardhat build output
+cache/
+artifacts/
+typechain-types/
+coverage/
+coverage.json
+
+# Local-node deployments (regenerated every time you restart `npx hardhat node`)
+ignition/deployments/chain-31337/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
