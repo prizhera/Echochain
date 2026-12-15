@@ -102,5 +102,46 @@ contract EchoChain {
 
         emit FeedbackSubmitted(id, msg.sender, category, block.timestamp);
     }
-    
+  /// @notice Returns one feedback with all its fields.
+    function getFeedback(uint256 id)
+        external
+        view
+        validId(id)
+        returns (Feedback memory)
+    {
+        return feedbacks[id];
+    }
+
+    /// @notice Returns how many feedbacks have been submitted.
+    function getFeedbackCount() external view returns (uint256) {
+        return feedbacks.length;
+    }
+
+    /// @notice Returns true only if the given text is exactly what was submitted.
+    function verifyFeedback(
+        uint256 id,
+        string calldata content
+    ) external view validId(id) returns (bool) {
+        return keccak256(bytes(content)) == feedbacks[id].contentHash;
+    }
+
+    /// @notice Marks a feedback as reviewed. Reviewers only; the text does not change.
+    function markReviewed(uint256 id) external onlyReviewer validId(id) {
+        if (feedbacks[id].status == Status.Reviewed) revert AlreadyReviewed();
+
+        feedbacks[id].status = Status.Reviewed;
+        emit FeedbackReviewed(id, msg.sender);
+    }
+
+    /// @notice Gives an account the reviewer role. Owner only.
+    function addReviewer(address account) external onlyOwner {
+        reviewers[account] = true;
+        emit ReviewerUpdated(account, true);
+    }
+
+    /// @notice Takes the reviewer role away from an account. Owner only.
+    function removeReviewer(address account) external onlyOwner {
+        reviewers[account] = false;
+        emit ReviewerUpdated(account, false);
+    }   
 }
